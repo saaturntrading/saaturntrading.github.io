@@ -30,15 +30,22 @@ var lib=$('#lib'),menu=$('#menu');if(lib&&menu){var small=function(){return wind
  $$('.cols h3 a',menu).forEach(function(x){x.addEventListener('click',function(e){if(!small())return;e.preventDefault();var s=x.closest('section'),o=s.classList.contains('open');secs.forEach(function(y){y.classList.remove('open')});if(!o)s.classList.add('open')})});
  f.addEventListener('input',function(){var q=f.value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' '),any=0;secs.forEach(function(s){var n=0;$$('li',s).forEach(function(l){var t=(' '+l.firstChild.getAttribute('data-l')+' '+l.textContent).toLowerCase().replace(/[^a-z0-9]+/g,' ');var k=q.every(function(w){return t.indexOf(' '+w)>-1});l.hidden=!k;if(k)n++});s.hidden=!n;any+=n;if(f.value.trim())s.classList.add('open');else s.classList.remove('open')});$('#none').hidden=any>0})}
 marks();
-/* calculator */
-var cf=$('#calc');if(cf){var g=function(i){return parseFloat($('#'+i).value)},o=$('#o');
- var out=function(a,msg){o.textContent='';a.forEach(function(r){var d=document.createElement('div'),b=document.createElement('b');b.textContent=r[1];d.appendChild(b);d.appendChild(document.createTextNode(r[0]));o.appendChild(d)});if(msg){var p=document.createElement('p');p.textContent=msg;o.appendChild(p)}};
+/* calculators */
+var g=function(i){return parseFloat($('#'+i).value)},show=function(o,a,msg){o.textContent='';a.forEach(function(r){var d=document.createElement('div'),b=document.createElement('b');b.textContent=r[1];d.appendChild(b);d.appendChild(document.createTextNode(r[0]));o.appendChild(d)});if(msg){var p=document.createElement('p');p.textContent=msg;o.appendChild(p)}};
+var cf=$('#calc');if(cf){var o=$('#o'),out=function(a,m){show(o,a,m)};
  var calc=function(){var a=g('a'),r=g('r'),n=g('n'),s=g('s');
   if(!(a>0&&r>0&&r<=100&&n>0&&s>0))return out([],'Enter a value above zero in every box, with risk up to 100%.');
   var d=Math.abs(n-s);if(!d)return out([],'Entry and stop loss cannot be the same price.');
   var q=Math.floor(a*r/100/d+1e-9);if(q<1)return out([],'At this risk even one share is too many. One share risks '+rs(d)+'.');
   out([['Shares',q.toLocaleString('en-IN')],['Loss at the stop',rs(q*d)],['Position value',rs(q*n,0)]],q*n>a?'The position is larger than your account, so it would need leverage.':'')};
  cf.addEventListener('input',calc);cf.addEventListener('submit',function(e){e.preventDefault()});calc()}
+var sg=function(x){return (x<0?'−':x>0?'+':'')+rs(Math.abs(x),0)};
+var xf=$('#xcalc');if(xf){var xr=function(){var w=g('xw')/100,a=g('xa'),l=g('xl'),c=g('xc'),o=$('#xo');
+  if(!(w>=0&&w<=1&&a>=0&&l>=0&&c>=0)||a+l===0)return show(o,[],'Enter a win rate from 0 to 100 and amounts of zero or more.');
+  var x=w*a-(1-w)*l-c,be=(l+c)/(a+l)*100;show(o,[['Average result per trade',sg(x)],['Average over 100 trades',sg(x*100)],['Win rate to break even',be>100?'Not possible':be.toFixed(1)+'%']],x<0?'With these numbers the average trade loses money. Keep the size tiny while you improve the win size, the loss size or the costs.':'')};
+ xf.addEventListener('input',xr);xf.addEventListener('submit',function(e){e.preventDefault()});xr()}
+var df=$('#dcalc');if(df){var dr=function(){var l=g('dl'),o=$('#do');if(!(l>=0&&l<100))return show(o,[],'Enter a loss from 0 to 99.9%.');show(o,[['Gain needed to recover',(l/(100-l)*100).toFixed(1)+'%']])};
+ df.addEventListener('input',dr);df.addEventListener('submit',function(e){e.preventDefault()});dr()}
 /* twenty traders */
 var sm=$('#sim');if(sm){var runs=[],cnt=20,ds=function(){var W=sm.clientWidth,H=sm.clientHeight,hi=5,lo=-5;runs.forEach(function(r){r.forEach(function(v){if(v>hi)hi=v;if(v<lo)lo=v})});sm.setAttribute('viewBox','0 0 '+W+' '+H);
   var y=function(v){return 12+(hi-v)/(hi-lo)*(H-24)},x=function(i){return 8+i/cnt*(W-16)},s='<path d="M8 '+y(0)+'H'+(W-8)+'" stroke="#8495af" stroke-dasharray="4 4"/><text x="8" y="'+(y(0)+17)+'" fill="#a9b8ce" font-size="12">Starting amount</text>';

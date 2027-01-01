@@ -39,6 +39,12 @@ var cf=$('#calc');if(cf){var g=function(i){return parseFloat($('#'+i).value)},o=
   var q=Math.floor(a*r/100/d+1e-9);if(q<1)return out([],'At this risk even one share is too many. One share risks '+rs(d)+'.');
   out([['Shares',q.toLocaleString('en-IN')],['Loss at the stop',rs(q*d)],['Position value',rs(q*n,0)]],q*n>a?'The position is larger than your account, so it would need leverage.':'')};
  cf.addEventListener('input',calc);cf.addEventListener('submit',function(e){e.preventDefault()});calc()}
+/* twenty traders */
+var sm=$('#sim');if(sm){var runs=[],cnt=20,ds=function(){var W=sm.clientWidth,H=sm.clientHeight,hi=5,lo=-5;runs.forEach(function(r){r.forEach(function(v){if(v>hi)hi=v;if(v<lo)lo=v})});sm.setAttribute('viewBox','0 0 '+W+' '+H);
+  var y=function(v){return 12+(hi-v)/(hi-lo)*(H-24)},x=function(i){return 8+i/cnt*(W-16)},s='<path d="M8 '+y(0)+'H'+(W-8)+'" stroke="#8495af" stroke-dasharray="4 4"/><text x="8" y="'+(y(0)+17)+'" fill="#a9b8ce" font-size="12">Starting amount</text>';
+  runs.forEach(function(r){s+='<path d="M'+r.map(function(v,i){return x(i).toFixed(1)+' '+y(v).toFixed(1)}).join('L')+'" fill="none" stroke="'+(r[r.length-1]<0?'#f0525f':'#22c55e')+'" stroke-width="1.6" opacity=".8"/>'});sm.innerHTML=s};
+ var go2=function(k){cnt=k;runs=[];for(var a=0;a<20;a++){var r=[0];for(var i=0;i<k;i++)r.push(r[i]+(Math.random()<.4?2:-1));runs.push(r)}ds();var l=runs.filter(function(r){return r[k]<0}).length;$('#simt').textContent='After '+k+' trades, '+l+' of these 20 traders '+(l===1?'is':'are')+' in loss. Run it again and the number changes.'};
+ $$('[data-sim]').forEach(function(b){b.addEventListener('click',function(){go2(+b.getAttribute('data-sim'))})});window.addEventListener('resize',ds);go2(20)}
 /* practice trade */
 var box=$('#chart');if(box&&window.PRACTICE){
  var P=window.PRACTICE,k=0,S,n,stop,state,timer,sl=$('#stop'),NS='http://www.w3.org/2000/svg';
